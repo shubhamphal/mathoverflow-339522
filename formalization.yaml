@@ -1,0 +1,238 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Obstructions, Universal Trivalent Thresholds, and Positive Realizations for One-Relator Circle Packing (MathOverflow 339522)"
+  description: >-
+    Complete, self-contained Lean 4 negative resolution and quantitative
+    structural theory of MathOverflow question 339522 ("Is there a one-relator
+    circle-packing theorem?", posed by seldom seen on August 30, 2019; edited
+    September 13, 2026), together with the companion AMS LaTeX paper in
+    paper/mathoverflow_339522.tex. After proving exact equivalence between
+    edge-weighted reduced one-relator realizations and valence-2 combinatorial
+    edge-subdivisions carrying unit-edge reduced disk diagrams, we prove: (1) a
+    homogeneous Farkas characterization of positive integer equal-perimeter
+    admissibility and a 24-vertex cubic simple 3-connected Steinitz polyhedral
+    disk counterexample K_24; (2) the exact universal rank-independent minimum
+    relator length L_min(m) = 3m + 2 (m in {1, 2, 3}) and 3m + 3 (m >= 4) at
+    any interior trivalent vertex of minimum spoke length m >= 1 (attained for
+    all m >= 1 on the tetrahedral disk by 2-generator primitive relators), plus
+    the co-oriented spoke-sum bound x + y + z + 2 <= L versus mixed-orientation
+    tetrahedral realizations with 4(x + y + z) = 5L - 9 along L = 4k + 5; (3)
+    an infinite family L_M (M >= 6; (52, 108, 57) at M = 6) of Weinbaum,
+    simple, vertex-3-connected, equal-perimeter-admissible Steinitz polyhedral
+    disks admitting no reduced one-relator realization over any rank or
+    cyclically reduced relator (primitive or proper power); and (4) positive
+    2-generator primitive realizations for all single-internal-arc Weinbaum
+    disks, all wheels W_N (N >= 3), simple 3-connected polyhedral disks of
+    arbitrary interior dual depth k >= 1 over a b a^{-1} b^{-1}, and the
+    positive-relator bipartite-dual dichotomy including a positive primitive
+    realization of the octahedral disk over a^2 b a b a^2 b.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv: ["math.GR", "math.GT", "math.CO"]
+  msc2020: ["20F05", "20F06", "57M05", "57M15", "05C10"]
+
+sources:
+  - title: "Obstructions, Universal Trivalent Thresholds, and Positive Realizations for One-Relator Circle Packing"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_339522.tex"
+    relationship: "other"
+    note: "Original negative resolution of MathOverflow question 339522 via both the 24-vertex cubic Farkas counterexample K_24 and the infinite beyond-perimeter Steinitz 3-polytope family L_M (M >= 6), together with the exact universal trivalent threshold L_min(m), orientation spoke-sum separation, and positive 2-generator primitive realization and positive-relator dichotomy theorems; all thirteen main theorems are proved completely in Mathoverflow339522.lean."
+  - title: "Is there a one-relator circle-packing theorem?"
+    authors:
+      - "seldom seen"
+    type: "web"
+    location: "https://mathoverflow.net/questions/339522"
+    relationship: "background"
+    note: "Original open problem posed on MathOverflow on August 30, 2019 (last edited September 13, 2026), asking whether every compact connected simply-connected planar 2-complex without valence-2 vertices (save the one-cell disk), without internal valence-1 vertices, and with closed 2-cells arises as the valence-2-suppressed shape of a reduced disk diagram over some cyclically reduced one-relator presentation."
+  - title: "On relators and diagrams for groups with one defining relation"
+    authors:
+      - "C. M. Weinbaum"
+    type: "paper"
+    location: "https://doi.org/10.1215/ijm/1256052287"
+    relationship: "background"
+    note: "Proves Weinbaum's subword theorem for cyclically reduced one-relator groups, ensuring that bounded 2-cell closures in reduced one-relator disk diagrams are closed 2-cells."
+  - title: "Combinatorial Group Theory"
+    authors:
+      - "Roger C. Lyndon"
+      - "Paul E. Schupp"
+    type: "book"
+    location: "https://doi.org/10.1007/978-3-642-61896-3"
+    relationship: "background"
+    note: "Standard reference on one-relator groups and reduced van Kampen disk diagrams."
+
+toolchain:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  build_system: "lake"
+  dependencies:
+    - name: "mathlib"
+      version: "v4.35.0-rc2"
+
+declarations:
+  main:
+    - "Mathoverflow339522.not_mathoverflow_339522"
+    - "Mathoverflow339522.beyondPerimeter_steinitz_infinite_family"
+    - "Mathoverflow339522.cubicPolyhedral_perimeter_counterexample"
+    - "Mathoverflow339522.elementarySubdivision_iff_realizable"
+    - "Mathoverflow339522.isEqualPerimeterAdmissible_iff_no_farkas"
+    - "Mathoverflow339522.trivalent_vertex_exact_lower_bound"
+    - "Mathoverflow339522.trivalent_vertex_exact_sharpness"
+    - "Mathoverflow339522.trivalent_cooriented_spoke_sum_bound"
+    - "Mathoverflow339522.trivalent_mixed_spoke_sum_separation"
+    - "Mathoverflow339522.singleInternalArc_twoGenerator_realizable"
+    - "Mathoverflow339522.wheelDisk_twoGenerator_realizable"
+    - "Mathoverflow339522.arbitraryInteriorDepth_polyhedral_realizable"
+    - "Mathoverflow339522.positiveRelator_bipartiteDual_dichotomy"
+  definitions:
+    - "Mathoverflow339522.dartRev"
+    - "Mathoverflow339522.PlanarDiskComplex"
+    - "Mathoverflow339522.PlanarDiskComplex.dst"
+    - "Mathoverflow339522.PlanarDiskComplex.faceNext"
+    - "Mathoverflow339522.PlanarDiskComplex.vertexDegree"
+    - "Mathoverflow339522.PlanarDiskComplex.faceDegree"
+    - "Mathoverflow339522.PlanarDiskComplex.IsBoundaryVertex"
+    - "Mathoverflow339522.PlanarDiskComplex.IsInteriorVertex"
+    - "Mathoverflow339522.PlanarDiskComplex.IsInternalDart"
+    - "Mathoverflow339522.PlanarDiskComplex.Adj"
+    - "Mathoverflow339522.PlanarDiskComplex.IsWeinbaumDiskShape"
+    - "Mathoverflow339522.PlanarDiskComplex.IsVertexThreeConnected"
+    - "Mathoverflow339522.PlanarDiskComplex.IsSimple3ConnectedPolyhedral"
+    - "Mathoverflow339522.PlanarDiskComplex.IsCubic"
+    - "Mathoverflow339522.FreeLiteral"
+    - "Mathoverflow339522.freeLiteralInv"
+    - "Mathoverflow339522.IsCyclicallyReducedWord"
+    - "Mathoverflow339522.IsPrimitiveWord"
+    - "Mathoverflow339522.IsPositiveWord"
+    - "Mathoverflow339522.SameRelatorOrbit"
+    - "Mathoverflow339522.dartRelatorSlot"
+    - "Mathoverflow339522.dartRelatorLabel"
+    - "Mathoverflow339522.OneRelatorRealization"
+    - "Mathoverflow339522.PlanarDiskComplex.IsOneRelatorRealizable"
+    - "Mathoverflow339522.PlanarDiskComplex.IsTwoGenPrimitiveRealizable"
+    - "Mathoverflow339522.PlanarDiskComplex.IsPositiveOneRelatorRealizable"
+    - "Mathoverflow339522.ElementaryOneRelatorDiagram"
+    - "Mathoverflow339522.IsEdgeSubdivision"
+    - "Mathoverflow339522.EqualPerimeterWeighting"
+    - "Mathoverflow339522.PlanarDiskComplex.IsEqualPerimeterAdmissible"
+    - "Mathoverflow339522.PlanarDiskComplex.edgeFaceLoad"
+    - "Mathoverflow339522.PlanarDiskComplex.HasFarkasPerimeterObstruction"
+    - "Mathoverflow339522.PlanarDiskComplex.IsInteriorTrivalentLink"
+    - "Mathoverflow339522.trivalentMinRelatorLength"
+    - "Mathoverflow339522.PlanarDiskComplex.HasSingleInternalArcFaces"
+    - "Mathoverflow339522.PlanarDiskComplex.IsBoundedDualBipartite"
+    - "Mathoverflow339522.PlanarDiskComplex.DualAdj"
+    - "Mathoverflow339522.PlanarDiskComplex.DualReachWithin"
+    - "Mathoverflow339522.PlanarDiskComplex.HasInteriorDualDepth"
+    - "Mathoverflow339522.PlanarDiskComplex.IsTetrahedralDisk"
+    - "Mathoverflow339522.PlanarDiskComplex.IsWheelDisk"
+    - "Mathoverflow339522.PlanarDiskComplex.IsOctahedralDisk"
+
+status:
+  completeness: "complete"
+  scope: >-
+    Complete formalization in Mathoverflow339522.lean without sorry, custom
+    axioms, decide tactic, native_decide, or heartbeat overrides of all
+    thirteen main theorems and all forty-two public combinatorial-map and
+    one-relator diagram definitions, relying only on four fine-grained Mathlib
+    modules.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Gemini"]
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: "Gemini multi-agent system performing mathematical proof discovery, Lean 4 formalization, independent referee and comparator verification, and companion AMS LaTeX paper authoring."
+      cost:
+        wall_time: "approximately 120 minutes end-to-end"
+        spend_usd: "not tracked"
+        hardware: "cloud compute"
+      prompting_notes: "Problem sourced from MathOverflow question 339522 (seldom seen, August 2019); formalized from first principles via genus-zero combinatorial rotation systems and reduced one-relator disk diagrams without sorry, decide tactic, native_decide, heartbeat overrides, or custom axioms, and audited independently."
+  spend_usd: "not tracked"
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: "Verified via the Lean 4 kernel and comparator across all thirteen exported theorems (zero sorry, zero decide tactic or native_decide, zero maxHeartbeats overrides, strictly standard axioms propext, Classical.choice, and Quot.sound), verbatim fidelity audit against MathOverflow question 339522, independent exhaustive verification of K_24, the unlimited-rank trivalent threshold L_min(m) including the sporadic jump at m = 4, the Steinitz ladder L_6 (52, 108, 57), and the positive octahedral realization over a^2 b a b a^2 b, and programmatic alignment audit against paper/mathoverflow_339522.tex."
+
+alignment:
+  namespace: "Mathoverflow339522"
+  statements:
+    - source: "Theorem 1.1 (paper/mathoverflow_339522.tex); equivalence of edge-weighted and valence-2-subdivided reduced realizations"
+      lean: "Mathoverflow339522.elementarySubdivision_iff_realizable"
+      module: "Mathoverflow339522"
+      status: "proved"
+      note: "Proves K is one-relator realizable iff K admits a valence-2 combinatorial edge-subdivision carrying a unit-edge reduced one-relator disk diagram."
+    - source: "Theorem 1.2 (paper/mathoverflow_339522.tex); homogeneous Farkas criterion for equal-perimeter admissibility"
+      lean: "Mathoverflow339522.isEqualPerimeterAdmissible_iff_no_farkas"
+      module: "Mathoverflow339522"
+      status: "proved"
+      note: "Proves realizability implies equal-perimeter admissibility and characterizes equal-perimeter admissibility by absence of a zero-mean Farkas face weighting."
+    - source: "Theorem 1.3 (paper/mathoverflow_339522.tex); 24-vertex cubic simple 3-connected Farkas perimeter counterexample K_24"
+      lean: "Mathoverflow339522.cubicPolyhedral_perimeter_counterexample"
+      module: "Mathoverflow339522"
+      status: "proved"
+      note: "Constructs the cubic Steinitz disk K_24 with (V, E, F) = (24, 36, 13) carrying an explicit Farkas perimeter obstruction."
+    - source: "Theorem 1.4 (paper/mathoverflow_339522.tex); exact universal interior trivalent-vertex lower bound L >= L_min(m)"
+      lean: "Mathoverflow339522.trivalent_vertex_exact_lower_bound"
+      module: "Mathoverflow339522"
+      status: "proved"
+      note: "Proves L >= 3m + 2 for m in {1, 2, 3} and L >= 3m + 3 for m >= 4 across all ranks and all cyclically reduced relators (primitive or proper power)."
+    - source: "Theorem 1.5 (paper/mathoverflow_339522.tex); all-m tetrahedral sharpness of L_min(m) and L >= 5 bound"
+      lean: "Mathoverflow339522.trivalent_vertex_exact_sharpness"
+      module: "Mathoverflow339522"
+      status: "proved"
+      note: "Proves L >= 5 on every tetrahedral disk and realizes L = L_min(m) with spokes (m, m, m) over 2-generator primitive relators for every m >= 1."
+    - source: "Theorem 1.6 (paper/mathoverflow_339522.tex); co-oriented interior trivalent spoke-sum bound x + y + z + 2 <= L"
+      lean: "Mathoverflow339522.trivalent_cooriented_spoke_sum_bound"
+      module: "Mathoverflow339522"
+      status: "proved"
+      note: "Proves x + y + z + 2 <= L whenever all three faces around an interior trivalent vertex share the same orientation."
+    - source: "Theorem 1.7 (paper/mathoverflow_339522.tex); mixed-orientation tetrahedral spoke-sum separation 4(x + y + z) = 5L - 9"
+      lean: "Mathoverflow339522.trivalent_mixed_spoke_sum_separation"
+      module: "Mathoverflow339522"
+      status: "proved"
+      note: "Constructs for every k >= 1 a mixed-orientation 2-generator primitive tetrahedral realization of length 4k + 5 with spokes (2k + 1, k, 2k + 3)."
+    - source: "Theorem 1.8 (paper/mathoverflow_339522.tex); infinite beyond-perimeter Steinitz 3-polytope counterexample family L_M (M >= 6)"
+      lean: "Mathoverflow339522.beyondPerimeter_steinitz_infinite_family"
+      module: "Mathoverflow339522"
+      status: "proved"
+      note: "Constructs for every M >= 6 a Weinbaum, simple, vertex-3-connected disk with (8M + 4, 17M + 6, 9M + 3) and equal perimeter 12M + 1 admitting no one-relator realization."
+    - source: "Theorem 1.9 (paper/mathoverflow_339522.tex); negative resolution of MathOverflow question 339522"
+      lean: "Mathoverflow339522.not_mathoverflow_339522"
+      module: "Mathoverflow339522"
+      status: "proved"
+      note: "Refutes universal one-relator realizability of Weinbaum disks via the equal-perimeter-admissible Steinitz polyhedral disk L_6."
+    - source: "Theorem 1.10 (paper/mathoverflow_339522.tex); co-oriented 2-generator primitive realizability of single-internal-arc Weinbaum disks"
+      lean: "Mathoverflow339522.singleInternalArc_twoGenerator_realizable"
+      module: "Mathoverflow339522"
+      status: "proved"
+      note: "Proves every Weinbaum disk whose bounded faces each meet the outer boundary with one contiguous internal boundary arc is 2-generator primitive realizable."
+    - source: "Theorem 1.11 (paper/mathoverflow_339522.tex); co-oriented 2-generator primitive realizability of all wheel disks W_N (N >= 3)"
+      lean: "Mathoverflow339522.wheelDisk_twoGenerator_realizable"
+      module: "Mathoverflow339522"
+      status: "proved"
+      note: "Realizes every N-wheel disk W_N (N >= 3) over a 2-generator primitive cyclically reduced relator."
+    - source: "Theorem 1.12 (paper/mathoverflow_339522.tex); arbitrary interior dual depth k >= 1 on simple 3-connected polyhedral disks"
+      lean: "Mathoverflow339522.arbitraryInteriorDepth_polyhedral_realizable"
+      module: "Mathoverflow339522"
+      status: "proved"
+      note: "Constructs for every k >= 1 a simple 3-connected polyhedral Weinbaum disk of interior dual depth k realized co-orientedly over a b a^{-1} b^{-1}."
+    - source: "Theorem 1.13 (paper/mathoverflow_339522.tex); positive-relator bipartite-dual dichotomy and octahedral disk realization"
+      lean: "Mathoverflow339522.positiveRelator_bipartiteDual_dichotomy"
+      module: "Mathoverflow339522"
+      status: "proved"
+      note: "Proves positive-relator realizability forces a bipartite bounded dual (excluding all odd wheels W_{2k + 3}) and realizes the octahedral disk over a^2 b a b a^2 b."

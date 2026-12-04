@@ -1,0 +1,25 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow339522.elementarySubdivision_iff_realizable",
+    "Mathoverflow339522.isEqualPerimeterAdmissible_iff_no_farkas",
+    "Mathoverflow339522.cubicPolyhedral_perimeter_counterexample",
+    "Mathoverflow339522.trivalent_vertex_exact_lower_bound",
+    "Mathoverflow339522.trivalent_vertex_exact_sharpness",
+    "Mathoverflow339522.trivalent_cooriented_spoke_sum_bound",
+    "Mathoverflow339522.trivalent_mixed_spoke_sum_separation",
+    "Mathoverflow339522.beyondPerimeter_steinitz_infinite_family",
+    "Mathoverflow339522.not_mathoverflow_339522",
+    "Mathoverflow339522.singleInternalArc_twoGenerator_realizable",
+    "Mathoverflow339522.wheelDisk_twoGenerator_realizable",
+    "Mathoverflow339522.arbitraryInteriorDepth_polyhedral_realizable",
+    "Mathoverflow339522.positiveRelator_bipartiteDual_dichotomy"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

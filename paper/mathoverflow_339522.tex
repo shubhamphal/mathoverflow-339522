@@ -1,0 +1,663 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\src}{\mathrm{src}}
+\newcommand{\dst}{\mathrm{dst}}
+\newcommand{\rot}{\mathrm{rot}}
+\newcommand{\lf}{\mathrm{lf}}
+\newcommand{\edge}{\mathrm{edge}}
+\newcommand{\ub}{\_\penalty\exhyphenpenalty}
+\newcommand{\db}{.\penalty\exhyphenpenalty}
+\newcommand{\leandecl}[2]{\texttt{#1} (\texttt{\#L#2})}
+
+\title[Obstructions and Realizations for One-Relator Circle Packing]{Obstructions, Universal Trivalent Thresholds, and Positive Realizations for One-Relator Circle Packing}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 20F05, 20F06; Secondary 57M05, 57M15, 05C10}
+\keywords{One-relator group, van Kampen diagram, reduced disk diagram, Weinbaum subword theorem, planar combinatorial map, Steinitz polyhedral graph, Farkas duality, primitive word, positive relator}
+
+\begin{document}
+
+\begin{abstract}
+We resolve in the negative the one-relator circle-packing question posed in 2019 on MathOverflow
+by \texttt{seldom seen}: whether every compact connected simply-connected planar $2$-complex with
+no valence-$2$ vertices (except one on a single-cell disk), no internal valence-$1$ vertices, and
+every $2$-cell closure a closed $2$-cell arises, after suppressing valence-$2$ vertices, as a
+reduced van Kampen disk diagram over some one-relator presentation complex with cyclically reduced
+relator. After equating edge-weighted reduced realizations with valence-$2$ combinatorial
+edge-subdivisions carrying unit-edge reduced diagrams, we characterize positive integer
+equal-perimeter admissibility via homogeneous Farkas duality and exhibit a $24$-vertex, $36$-edge,
+$13$-face cubic simple $3$-connected polyhedral disk $K_{24}$ obstructed already at the perimeter
+level. Beyond perimeter, we prove that at any interior trivalent vertex with minimum spoke length
+$m \ge 1$, the relator length $L$ (over any rank and any primitive or proper-power cyclically
+reduced relator) obeys $L \ge 3m + 2$ for $m \in \{1, 2, 3\}$ and $L \ge 3m + 3$ for $m \ge 4$,
+attained for every $m \ge 1$ on the tetrahedral disk by two-generator primitive relators; moreover
+co-oriented trivalent links obey $x + y + z + 2 \le L$, whereas mixed-orientation tetrahedral
+diagrams achieve $4(x + y + z) = 5L - 9$ along $L = 4k + 5$. Combining this bound with collector
+averaging yields an infinite family $\mathcal{L}_M$ ($M \ge 6$, $(52, 108, 57)$ at $M = 6$) of
+simple $3$-connected polyhedral Weinbaum disks of equal perimeter $12M + 1$ admitting no reduced
+one-relator realization. Complementarily, we prove two-generator primitive realizability for all
+single-internal-arc Weinbaum disks, all wheels $W_N$ ($N \ge 3$), and arbitrary-depth polyhedral
+disks over $a b a^{-1} b^{-1}$, and a positive-relator bipartite-dual dichotomy including a
+realization of the octahedral disk over $a^2 b a b a^2 b$. All theorems are verified in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}\label{sec:intro}
+
+Let $X_w = R_n \cup_w D^2$ be the presentation $2$-complex of a one-relator group
+$\langle x_0, \dots, x_{n - 1} \mid w \rangle$ with $w$ a nonempty cyclically reduced word of
+length $L \ge 1$. By van Kampen's lemma \cite{VaK33} and classical diagram theory \cite{How81,
+HrW01,LyS01,McW02}, relations in the group correspond to reduced disk diagrams $\Delta \to X_w$:
+finite connected simply-connected planar $2$-complexes whose oriented $1$-cells are labeled by
+generators so each bounded $2$-cell reads $w$ or $w^{-1}$ cyclically, and no two bounded $2$-cells
+share a $1$-cell at positions in the same cyclic rotational-symmetry orbit of $w$. By Weinbaum's
+subword theorem \cite{Wei72}, no proper subword of $w$ lies in the normal closure of $w$, so the
+closure of every bounded $2$-cell in $\Delta$ is a closed $2$-cell; cyclic reduction of $w$ also
+excludes internal valence-$1$ vertices. Forgetting labels and removing valence-$2$ vertices yields
+a planar disk complex $K$ satisfying the \emph{Weinbaum disk-shape conditions}: (i) no valence-$2$
+vertices except possibly the unique vertex of a one-cell, one-vertex disk; (ii) no internal
+valence-$1$ vertices; and (iii) simple vertex boundary cycles on all bounded $2$-cells.
+
+While curvature and subgroup properties of reduced one-relator diagrams are governed by Newman's
+spelling theorem \cite{New68}, Hruska--Wise towers and ladders \cite{HrW01}, Helfer--Wise
+nonpositive immersions \cite{HeW16}, and Louder--Wilton stackings \cite{LoW17}, the inverse shape
+problem---posed on MathOverflow on August~30, 2019 (edited September~13, 2026) by
+\texttt{seldom seen} \cite{Sel19}---asks whether \emph{every} Weinbaum disk shape $K$ arises as the
+valence-$2$-suppressed complex of some reduced one-relator disk diagram when both $n$ and $w$ vary
+freely. As noted in the comment by \texttt{user1729} on \cite{Sel19}, proper-power relators
+$w = v^r$ ($r > 1$) impose strong ladder restrictions \cite{HrW01,New68}, leaving the unrestricted
+existential problem open.
+
+We answer the question of \cite{Sel19} in the negative---even for simple, vertex-$3$-connected
+Steinitz $3$-polytope disks \cite{Ste22} admitting positive integer equal-perimeter edge
+weightings---and establish sharp local thresholds and positive realization theorems. Every
+obstruction holds across all free-group ranks $n$ and all cyclically reduced words $w$ (primitive
+or proper power), while every sharpness and positive realization uses a $2$-generator primitive
+relator. Precise combinatorial-map definitions are given in Section~\ref{sec:defs}.
+
+\begin{theorem}[Elementary subdivision equivalence]\label{thm:subdiv}
+A planar disk complex $K$ admits a reduced one-relator realization if and only if there exists a
+planar disk complex $E$ with a combinatorial valence-$2$ edge-subdivision $K \leadsto E$ and a
+unit-edge reduced one-relator diagram on $E$
+(\leandecl{elementarySubdivision\ub iff\ub realizable}{9148}).
+\end{theorem}
+
+\begin{theorem}[Farkas equal-perimeter criterion]\label{thm:farkas}
+For every planar disk complex $K$, one-relator realizability implies positive integer
+equal-perimeter admissibility, which holds if and only if no face weighting $y : F(K) \to \Q$ has
+$\sum_{f \in F(K)} y_f = 0$, nonnegative load on every edge, and strictly positive load on some
+edge (\leandecl{isEqualPerimeterAdmissible\ub iff\ub no\ub farkas}{9165}).
+\end{theorem}
+
+\begin{theorem}[Cubic $3$-polytope perimeter counterexample]\label{thm:k24}
+There exists a cubic, simple, vertex-$3$-connected, Weinbaum planar disk complex $K_{24}$ with
+$(V, E, F) = (24, 36, 13)$ carrying a zero-mean Farkas obstruction (hence neither equal-perimeter
+admissible nor one-relator realizable;
+\leandecl{cubicPolyhedral\ub perimeter\ub counterexample}{9181}).
+\end{theorem}
+
+Beyond perimeter, define the function \leandecl{trivalentMin\allowbreak RelatorLength}{392} by
+$L_{\min}(0) = 0$, $L_{\min}(m) = 3m + 2$ for $m \in \{1, 2, 3\}$, and $L_{\min}(m) = 3m + 3$ for
+$m \ge 4$, so $(L_{\min}(m))_{m \ge 1} = (5, 8, 11, 15, 18, 21, \dots)$ with a jump at $m = 4$.
+
+\begin{theorem}[Exact universal trivalent-vertex lower bound]\label{thm:triv-lb}
+In any reduced one-relator realization of length $L$ of a planar disk complex $K$ (any rank $n$,
+primitive or proper power), if $v$ is an interior vertex of degree $3$ whose outgoing darts
+$d_0, d_1, d_2$ have distinct edges $e_0, e_1, e_2$ and distinct bounded left faces
+(\leandecl{PlanarDiskComplex\db IsInteriorTrivalentLink}{375}), then
+$L \ge L_{\min}(\min\{\ell(e_0), \ell(e_1), \ell(e_2)\})$
+(\leandecl{trivalent\ub vertex\ub exact\ub lower\ub bound}{9201}).
+\end{theorem}
+
+\begin{theorem}[All-$m$ tetrahedral sharpness]\label{thm:triv-sharp}
+Every reduced one-relator realization of a tetrahedral disk
+(\leandecl{PlanarDiskComplex\db IsTetrahedralDisk}{438}) has $L \ge 5$, and for every $m \ge 1$
+the tetrahedral disk admits a $2$-generator primitive realization of exact length $L = L_{\min}(m)$
+whose three interior spokes all have length $m$
+(\leandecl{trivalent\ub vertex\ub exact\ub sharpness}{9220}).
+\end{theorem}
+
+\begin{theorem}[Co-oriented trivalent spoke-sum bound]\label{thm:coorient}
+Under the hypotheses of Theorem~\ref{thm:triv-lb}, if the three bounded faces incident to $v$ have
+equal orientation, then $\ell(e_0) + \ell(e_1) + \ell(e_2) + 2 \le L$
+(\leandecl{trivalent\ub cooriented\ub spoke\ub sum\ub bound}{9245}).
+\end{theorem}
+
+\begin{theorem}[Mixed-orientation spoke-sum separation]\label{thm:mixed}
+For every $k \ge 1$, the tetrahedral disk has a mixed-orientation realization over the
+primitive $2$-generator word $v_k = a^k b a^{-k} b^2 a^k b a^{-k} b$ ($L_k = 4k + 5$) with
+interior spoke lengths $(2k + 1, k, 2k + 3)$, obeying $4(\ell(e_0) + \ell(e_1) + \ell(e_2)) =
+5 L_k - 9$ and exceeding $L_k$ for all $k \ge 2$
+(\leandecl{trivalent\ub mixed\ub spoke\ub sum\ub separation}{9266}).
+\end{theorem}
+
+\begin{theorem}[Beyond-perimeter Steinitz $3$-polytope family]\label{thm:ladder}
+For every $M \ge 6$, there exists a Weinbaum, simple, vertex-$3$-connected planar disk complex
+$\mathcal{L}_M$ with $(V, E, F) = (8M + 4, 17M + 6, 9M + 3)$ admitting a positive integer
+equal-perimeter edge weighting of perimeter $12M + 1$, yet admitting no reduced one-relator
+realization over any rank or cyclically reduced relator
+(\leandecl{beyondPerimeter\ub steinitz\ub infinite\ub family}{9291}).
+\end{theorem}
+
+\begin{theorem}[Negative resolution of the circle-packing problem]\label{thm:main}
+Not every Weinbaum planar disk complex is one-relator realizable; in fact $\mathcal{L}_6$
+($(V, E, F) = (52, 108, 57)$, perimeter $73$) is Weinbaum, simple, vertex-$3$-connected, and
+equal-perimeter admissible, yet not one-relator realizable
+(\leandecl{not\ub mathoverflow\ub 339522}{9311}).
+\end{theorem}
+
+\begin{theorem}[Single-internal-arc positive realization]\label{thm:arc}
+Every Weinbaum planar disk complex whose bounded faces each meet the outer boundary and have a
+single (possibly empty) contiguous arc of internal boundary darts
+(\leandecl{PlanarDiskComplex\db HasSingleInternalArcFaces}{397}) admits a co-oriented reduced
+realization over a $2$-generator primitive cyclically reduced relator
+(\leandecl{singleInternalArc\ub twoGenerator\ub realizable}{9331}).
+\end{theorem}
+
+\begin{theorem}[Wheel-disk realizability]\label{thm:wheel}
+For every integer $N \ge 3$, the $N$-wheel disk $W_N$ of size $(V, E, F) = (N + 1, 2N, N)$
+(\leandecl{PlanarDisk\allowbreak Complex\db IsWheelDisk}{446}) admits a
+co-oriented $2$-generator primitive realization
+(\leandecl{wheelDisk\ub twoGenerator\ub realizable}{9347}).
+\end{theorem}
+
+\begin{theorem}[Arbitrary interior dual depth on polyhedral disks]\label{thm:depth}
+For every $k \ge 1$, the corner-rounded grid disk $\mathcal{G}_k$ is Weinbaum, simple, and
+vertex-$3$-connected, has a bounded face of interior dual depth at least $k$
+(\leandecl{PlanarDiskComplex\db HasInteriorDualDepth}{432}), and admits a co-oriented realization
+over $a b a^{-1} b^{-1}$ ($n = 2$, $L = 4$;
+\leandecl{arbitraryInteriorDepth\ub polyhedral\ub realizable}{9363}).
+\end{theorem}
+
+\begin{theorem}[Positive-relator bipartite-dual dichotomy]\label{thm:pos}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item Every planar disk complex realized over a positive cyclically reduced relator has
+    bipartite bounded dual (\leandecl{PlanarDiskComplex\db IsBoundedDual\allowbreak Bipartite}{408}).
+  \item For every $k \ge 0$, the odd wheel $W_{2k + 3}$ is co-oriented $2$-generator primitive
+    realizable yet admits no positive-relator realization.
+  \item The octahedral disk $\mathcal{O}$ of size $(V, E, F) = (6, 12, 7)$
+    (\leandecl{PlanarDiskComplex\db IsOctahedral\allowbreak Disk}{457}, with a strictly interior
+    triangle) admits a reduced realization over the positive primitive $8$-letter relator
+    $w_{\mathcal{O}} = a^2 b a b a^2 b$
+    (\leandecl{positiveRelator\ub bipartiteDual\ub dichotomy}{9385}).
+\end{enumerate}
+\end{theorem}
+
+\section{Combinatorial Disk Complexes and Subdivision Equivalence}\label{sec:defs}
+
+For $E \in \N$, equip the oriented dart set $\mathcal{D}_E = \{0, \dots, E - 1\} \times
+\{\mathrm{false}, \mathrm{true}\}$ (abbreviated $\{-, +\}$) with the reversal involution
+$\tau(e, b) = (e, \neg b)$ (\leandecl{dartRev}{66}). A \emph{planar disk complex}
+(\leandecl{PlanarDiskComplex}{76}) is a tuple $K = (V, E, F, \src, \rot, \lf)$ with $F \ge 1$,
+surjective $\src : \mathcal{D}_E \to \{0, \dots, V - 1\}$, permutation
+$\rot \in \mathrm{Sym}(\mathcal{D}_E)$ whose cycles are the fibers of $\src$, and face map
+$\lf : \mathcal{D}_E \to \{0, \dots, F - 1\} \sqcup \{\infty\}$ (with $\infty$ encoding the outer
+face \texttt{none}, and every label attained) whose fibers are the cycles of the face-step
+permutation $\varphi = \rot^{-1} \circ \tau$ (\leandecl{PlanarDiskComplex\db faceNext}{106}), such
+that the $1$-skeleton with target $\dst = \src \circ \tau$
+(\leandecl{PlanarDiskComplex\db dst}{101}) and adjacency
+\leandecl{PlanarDiskComplex\db Adj}{133} is connected and satisfies Euler's genus-$0$ disk law
+$V + F = E + 1$. Note $\src(\varphi(d)) = \dst(d)$. Write $\deg_K(v)$
+(\leandecl{PlanarDiskComplex\db vertexDegree}{111}) and $\deg_K(f)$
+(\leandecl{PlanarDiskComplex\db faceDegree}{115}) for vertex and face degrees, defining boundary vertices
+(\leandecl{PlanarDiskComplex\db IsBoundary\allowbreak Vertex}{119}), strictly interior vertices
+(\leandecl{PlanarDiskComplex\db IsInterior\allowbreak Vertex}{123}), and internal darts with both
+sides bounded (\leandecl{PlanarDiskComplex\db IsInternal\allowbreak Dart}{127}).
+
+A complex $K$ is a \emph{Weinbaum disk shape}
+(\leandecl{PlanarDiskComplex\db IsWeinbaumDiskShape}{139}) if $\deg_K(v) = 2 \implies F = V = 1$,
+every valence-$1$ vertex is a boundary vertex, and $\src$ is injective on each bounded face fiber.
+It is \emph{simple $3$-connected polyhedral}
+(\leandecl{PlanarDiskComplex\db IsSimple3ConnectedPolyhedral}{161}) if it has no loops, no parallel
+edges, minimum degree $\ge 3$, injective $\src$ on $\lf^{-1}(\infty)$, and vertex-$3$-connected
+$1$-skeleton (\leandecl{PlanarDiskComplex\db IsVertexThreeConnected}{150}: $V \ge 4$ and
+$K - \{a, b\}$ is connected for all $a, b$); capping $\infty$ yields a Steinitz $3$-polytope graph
+\cite{Ste22}. It is \emph{cubic} (\leandecl{PlanarDiskComplex\db IsCubic}{172}) if
+$\deg_K(v) = 3$ for all $v$.
+
+Set $\Sigma_n = \{0, \dots, n - 1\} \times \{\pm 1\}$ (\leandecl{FreeLiteral}{176}), with
+formal inverse $(g, s)^{-1} = (g, -s)$ defined by \leandecl{freeLiteralInv}{179}. A cyclic word
+$w : \Z/L\Z \to \Sigma_n$ is called \emph{cyclically reduced}
+(\leandecl{IsCyclically\allowbreak ReducedWord}{183}) if $L > 0$ and $w(i + 1) \ne w(i)^{-1}$ for all $i$;
+\emph{primitive} (\leandecl{IsPrimitiveWord}{188}) if $L > 0$ and its only rotational period
+$p \in \Z/L\Z$ is $0$; and \emph{positive} (\leandecl{IsPositiveWord}{192}) if every letter has
+sign $+1$. Write \leandecl{SameRelatorOrbit}{197} when $j = i + p$ for some rotational period $p$
+of $w$. For $\varepsilon \in \{\pm 1\}$, $s \in \Z/L\Z$, and $t \in \N$, define the slot
+$\sigma(\varepsilon, s, t) = s + t$ if $\varepsilon = +1$ and $s - 1 - t$ if $\varepsilon = -1$
+(\leandecl{dartRelatorSlot}{202}) and literal $\lambda_w(\varepsilon, s, t) = w(s + t)$ if
+$\varepsilon = +1$ and $w(s - 1 - t)^{-1}$ if $\varepsilon = -1$
+(\leandecl{dartRelatorLabel}{206}).
+
+A \emph{reduced one-relator realization} $R = (n, L, w, \ell, \varepsilon, s)$ of $K$
+(\leandecl{OneRelatorRealization}{216}) consists of a cyclically reduced $w : \Z/L\Z \to \Sigma_n$,
+lengths $\ell : E(K) \to \Z_{\ge 1}$, orientations $\varepsilon : F(K) \to \{\pm 1\}$, and starts
+$s : \mathcal{D}_E \to \Z/L\Z$ such that: (1) $\sum_{d : \lf(d) = f} \ell(\edge(d)) = L$ for all
+$f \in F(K)$; (2) $s(\varphi(d)) = s(d) + \varepsilon(f) \ell(\edge(d))$ whenever
+$\lf(d) = f \in F(K)$; and for every internal edge $e$ between $f_0 = \lf(e, -)$ and
+$f_1 = \lf(e, +)$ and every $0 \le t < \ell(e)$, (3)
+$\lambda_w(\varepsilon(f_1), s(e, +), \ell(e) - 1 - t) =
+\lambda_w(\varepsilon(f_0), s(e, -), t)^{-1}$ and (4) the slots
+$i_0 = \sigma(\varepsilon(f_0), s(e, -), t)$ and
+$i_1 = \sigma(\varepsilon(f_1), s(e, +), \ell(e) - 1 - t)$ do not lie in the same cyclic relator
+orbit of $w$. (When $\varepsilon(f_0) = \varepsilon(f_1)$, (3) forces $w(i_1) = w(i_0)^{-1} \ne
+w(i_0)$, so (4) holds automatically; when $\varepsilon(f_0) \ne \varepsilon(f_1)$, (3) gives
+$w(i_1) = w(i_0)$ and (4) asserts that $i_1 - i_0$ is not a rotational period of $w$
+\cite{How81,HrW01,LyS01}.) This defines general realizability
+(\leandecl{PlanarDiskComplex\db IsOneRelatorRealizable}{254}), co-oriented $2$-generator primitive
+realizability (\leandecl{PlanarDiskComplex\db IsTwoGenPrimitiveRealizable}{258}), and
+positive-relator realizability
+(\leandecl{PlanarDiskComplex\db IsPositiveOneRelatorRealizable}{263}).
+
+\begin{proof}[Proof of Theorem~\ref{thm:subdiv}]
+An \emph{elementary diagram} (\leandecl{Elementary\allowbreak OneRelatorDiagram}{270}) is a
+unit-edge ($\ell \equiv 1$) reduced diagram on $E$, and an \emph{edge-subdivision}
+(\leandecl{IsEdgeSubdivision}{301}) replaces each $e \in E(K)$ by a chain $c(e, 0), \dots,
+c(e, \ell(e) - 1)$ through $\ell(e) - 1$ distinct new degree-$2$ vertices preserving face labels
+and original vertex rotations. Given $R$ on $K$, set $S = \sum_e (\ell(e) - 1)$ and form $E$ with
+$(V', E', F') = (V + S, E + S, F)$ ($V' + F' = E' + 1$), splitting each edge $e$ into $\ell(e)$
+consecutive unit edges along $\varphi_K$, setting $\rot_E = \varphi_E^{-1} \circ \tau_E$, and
+advancing slots by $\varepsilon(f)$ along each chain; label compatibility~(3) ensures a consistent
+edge labeling $\mu : E(E) \to \Sigma_n$ and~(4) transfers diagram reduction. Conversely, given a
+subdivision $K \leadsto E$ and unit-edge diagram $D$ on $E$, restricting $s_E$ to the entry dart of
+each chain and summing unit-edge counts over each bounded face fiber recovers~(1)--(4) by induction
+on $0 \le t < \ell(e)$.
+\end{proof}
+
+\section{Farkas Criterion and the Cubic Counterexample \texorpdfstring{$K_{24}$}{K24}}\label{sec:farkas}
+
+A positive integer \emph{equal-perimeter weighting}
+(\leandecl{Equal\allowbreak PerimeterWeighting}{343}; existence predicate
+\leandecl{PlanarDiskComplex\db IsEqual\allowbreak PerimeterAdmissible}{354}) assigns $\ell : E(K) \to
+\Z_{\ge 1}$ and $L \ge 1$ with $(A \ell)_f = L$ for all $f \in F(K)$, where
+$A_{f, e} = \mathbf{1}_{\lf(e, -) = f} + \mathbf{1}_{\lf(e, +) = f}$. For $y \in \Q^F$, the edge
+load (\leandecl{PlanarDiskComplex\db edgeFaceLoad}{359}) is $(A^{\mathsf{T}} y)_e$, and
+\leandecl{PlanarDiskComplex\db HasFarkasPerimeterObstruction}{366} asserts $\sum_f y_f = 0$,
+$A^{\mathsf{T}} y \ge 0$, and $(A^{\mathsf{T}} y)_{e_0} > 0$ for some $e_0$.
+
+\begin{proof}[Proof of Theorems~\ref{thm:farkas} and~\ref{thm:k24}]
+Any realization yields an equal-perimeter weighting; if $(A \ell)_f = L$ with $\ell \ge 1$ while
+$y$ is a Farkas obstruction, then $0 = L \sum_f y_f = y^{\mathsf{T}} A \ell =
+(A^{\mathsf{T}} y)^{\mathsf{T}} \ell \ge (A^{\mathsf{T}} y)_{e_0} > 0$, impossible. Conversely, if
+no Farkas obstruction exists, then for each $k \in E(K)$ (nonempty since $F \ge 1$), homogeneous
+Fourier--Motzkin elimination on $\Q^F$ \cite{Far02} produces $x^{(k)} \in \Q_{\ge 0}^E$ with
+$x^{(k)}_k > 0$ and $q_k \in \Q$ obeying $A x^{(k)} = q_k \mathbf{1}$. Setting
+$x = \sum_k x^{(k)} \in \Q_{> 0}^E$ and $q = \sum_k q_k > 0$ (using $F \ge 1$) and clearing all
+denominators produces a positive integer weighting of common perimeter $L \ge 1$.
+
+For Theorem~\ref{thm:k24}, truncate all $7$ interior vertices of a $10$-vertex cubic planar disk
+with $3$ boundary vertices and $6$ bounded faces to obtain the $\Z/3\Z$-symmetric cubic complex
+$K_{24}$ with $(V, E, F) = (24, 36, 13)$ ($24 + 13 = 36 + 1$): outer rim $0:(0,1)$, $1:(1,2)$,
+$2:(2,0)$ (outer face $[(2,+),(1,+),(0,+)]$); radial spokes $3:(0,3)$, $4:(1,6)$, $5:(2,9)$; middle
+chords $6:(4,14)$, $7:(12,8)$, $8:(7,17)$, $9:(15,11)$, $10:(10,20)$, $11:(18,5)$; inner spokes
+$12:(13,21)$, $13:(16,22)$, $14:(19,23)$; and seven disjoint clockwise triangles $f \in
+\{0, \dots, 6\}$ on edges $15 + 3f, 16 + 3f, 17 + 3f$ connecting $(3f + 3, 3f + 5, 3f + 4)$,
+surrounded by six octagons $f \in \{7, \dots, 12\}$ on vertex cycles $(0,1,6,8,12,14,4,3)$,
+$(1,2,9,11,15,17,7,6)$, $(2,0,3,5,18,20,10,9)$, $(13,12,8,7,17,16,22,21)$,
+$(16,15,11,10,20,19,23,22)$, and $(19,18,5,4,14,13,21,23)$. All $24$ vertices have degree $3$, all
+$14$ face cycles are simple, and each interior vertex has three internally vertex-disjoint paths to
+$\{0, 1, 2\}$, proving vertex $3$-connectivity. Setting $y_f = -6$ for $0 \le f \le 6$ and
+$y_f = 7$ for $7 \le f \le 12$ yields $\sum_{f = 0}^{12} y_f = -42 + 42 = 0$ with edge loads $7$
+on $e \in \{0, 1, 2\}$, $14$ on $e \in \{3, \dots, 14\}$, and $-6 + 7 = 1$ on
+$e \in \{15, \dots, 35\}$, so $K_{24}$ fails equal-perimeter admissibility by
+Theorem~\ref{thm:farkas}.
+\end{proof}
+
+\section{Universal Trivalent-Vertex Threshold and Orientation Separation}\label{sec:triv}
+
+Let $R = (n, L, w, \ell, \varepsilon, s)$ realize $K$, let $u : \N \to \Sigma_n$ lift $w$
+$L$-periodically ($u(i + 1) \ne u(i)^{-1}$), and let $v$ be an interior trivalent vertex with
+$\rot$-cycle $(d_0, d_1, d_2)$, spoke lengths $x_r = \ell(\edge(d_r)) \ge 1$, distinct bounded left
+faces $f_r = \lf(d_r)$, and corner slots $q_r = s(d_r) \in \{0, \dots, L - 1\}$. Up to cyclic
+relabeling and global inversion $u \mapsto u(\cdot)^{-1}$, either
+$(\varepsilon(f_0), \varepsilon(f_1), \varepsilon(f_2)) = (+1, +1, +1)$ or $(+1, +1, -1)$.
+
+\begin{lemma}[Anti-palindrome gap and two-shift transport]\label{lem:word}
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item If $u$ is cyclically reduced of period $L > 0$ and $u(A + t) = u(B + L - 1 - t)^{-1}$ for
+    $0 \le t < k$ ($k \ge 1$), then $d = (B - A) \bmod L \in \{0, \dots, L - 1\}$ obeys
+    $d \ge 2k + 1$.
+  \item For $f : \N \to X$ and $1 \le s < r$, if $f(i + s) = f(i)$ whenever $i + s < r$ and
+    $f(i) = f(i - (r - s))$ whenever $r - s \le i < r$, then $f(r - s) = f(0)$ \cite{FiW65}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In~(i), if $d = 0$ then $t = 0$ gives $u(A) = u(A + L - 1)^{-1}$; if $1 \le d \le 2k$ is odd then
+$t = (d - 1)/2 < k$ gives $u(A + t) = u(A + t)^{-1}$; if $2 \le d \le 2k$ is even then
+$t = d/2 - 1 < k$ gives $u(A + t) = u(A + t + 1)^{-1}$. In~(ii), induct strongly on $r$ with
+$t = r - s$: if $s = t$, take $i = 0$; if $s < t$, apply induction to $(t, s)$ on $[0, t - 1]$; if
+$t < s$, apply induction to $(s, s - t)$ on $[0, s - 1]$.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:coorient} and~\ref{thm:triv-lb}]
+In the co-oriented case $(+1, +1, +1)$, across each spoke $e_{r + 1}$ we have
+$u(q_r + t) = u(q_{r + 1} + L - 1 - t)^{-1}$ for $0 \le t < x_{r + 1}$. Setting
+$d_r = (q_{r + 1} - q_r) \bmod L \in [2 x_{r + 1} + 1, L - 1]$ by Lemma~\ref{lem:word}(i), the sum
+$d_0 + d_1 + d_2 \in (0, 3L)$ is a multiple of $L$, hence at most $2L$. Thus
+$2(x_0 + x_1 + x_2) + 3 \le 2L$, so by parity $x_0 + x_1 + x_2 + 2 \le L$
+(Theorem~\ref{thm:coorient}). With $m = \min_r x_r$, this gives $L \ge 3m + 2$, and if $m \ge 2$
+and $L = 3m + 2$, then $d_0 + d_1 + d_2 = 6m + 4$ normalizes to $(q_0, q_1, q_2) = (0, 2m + 1, m)$,
+yielding $u(2m + 1) = u(m - 1)^{-1} = u(m + 1) = u(3m)^{-1} = u(0) = u(2m)^{-1}$, absurd; thus
+$L \ge 3m + 3$ for all $m \ge 2$ when co-oriented.
+
+In the mixed case $(+1, +1, -1)$, shifting $q_0 = 0$ and writing $(p_2, p_3)$ for the second $+1$
+corner and the $-1$ corner yields, for all $0 \le t < m$,
+\begin{equation}\label{eq:mixed}
+  u(t) = u(p_2 + L - 1 - t)^{-1}, \quad
+  u(p_2 + t) = u(p_3 + t), \quad
+  u(p_3 + L - 1 - t) = u(L - 1 - t),
+\end{equation}
+with $1 \le p_3 < L$ and $p_3 \ne p_2$ by diagram reduction, and $2m + 1 \le p_2 < L$ by
+Lemma~\ref{lem:word}(i). Suppose $L \le 3m + 1$, or $L = 3m + 2$ with $m \ge 4$, and set
+$r = L - p_2 \in [1, m + 1]$ ($r = m + 1$ only when $m \ge 4$, $L = 3m + 2$, $p_2 = 2m + 1$). The
+symmetry $v(i) = u((p_2 - 1 - i) \bmod L)^{-1}$ sends $p_3 \in [1, p_2 - 1]$ to $p_2 - p_3$,
+reducing to $p_2 < p_3 < L$ or $1 \le p_3 \le p_2/2$.
+
+If $p_2 < p_3 < L$, Lemma~\ref{lem:word}(ii) on $f(i) = u(p_2 + i)$ ($0 \le i < r$,
+$s = p_3 - p_2$) yields $u(p_2 + r - s) = u(p_2)$; for $r - s < m$ this gives
+$u(p_2) = u(p_3 + r - s) = u(0) = u(p_2 - 1)^{-1}$, while for $r - s = m$ (so $r = m + 1$, $s = 1$)
+$f$ is constant and $u(L - 1) = u(L - 2) = u(2m) = u(0)^{-1}$.
+
+Now assume $1 \le p_3 \le p_2/2$. If $r \le p_3 \le m$, then
+$u(L - p_3 + s) = u(s) = u(p_2 - 1 - s)^{-1}$ for $0 \le s < p_3$, violating
+Lemma~\ref{lem:word}(i) since $p_3 - r < 2 p_3 + 1$. If $m + 1 \le p_3 \le p_2/2$, put
+$k = 2m - p_3 \ge 1$; then $u(L - m + s) = u(p_2 + m - p_3 - 1 - s)^{-1}$ for $0 \le s < k$,
+violating Lemma~\ref{lem:word}(i) when $r \le k$, while $r > k$ forces $L = 3m + 2$, $r = m$,
+$p_3 = m + 1$ ($m \ge 4$) and $u(m + 1) = u(1) = u(2m)^{-1} = u(m)^{-1}$. Finally, let
+$1 \le p_3 < r$. By~\eqref{eq:mixed}, $u(L - a) = u((-a) \bmod p_3)$ for $1 \le a \le m$. If
+$r + p_3 \le m + 1$, put $c = (-r) \bmod p_3$: $c = 0$ gives $u(p_2) = u(0) = u(p_2 - 1)^{-1}$, and
+$c \ge 1$ gives $u(p_2 - c + s) = u(p_2 - 1 - s)^{-1}$ ($0 \le s < c$), violating
+Lemma~\ref{lem:word}(i). If $r + p_3 \ge m + 2$, then for $0 \le j < \min(r, m)$ with
+$r \le m + j$ we have $u(p_3 + j) = u((j - r) \bmod p_3)$. When $3 p_3 \le p_2$ ($r \le m$) or
+$3 p_3 + 2 \le p_2$ ($r = m + 1$, $2 \le p_3 \le m - 2$), taking the largest
+$A \equiv r \pmod{p_3}$ with $A \le p_2 - p_3$ gives $u(A + s) = u(p_2 - 1 - s)^{-1}$
+($0 \le s < p_3$) with $p_2 - A < 2 p_3 + 1$, contradicting Lemma~\ref{lem:word}(i). The boundary
+values $p_3 \in \{1, m - 1, m\}$ at $r = m + 1$ ($m \ge 4$) fail directly (at $p_3 = m - 1$,
+$u(k) = u(m - 1 - k)^{-1}$ for $0 \le k \le m - 3$ contradicts cyclic reduction at
+$k = \lfloor (m - 2)/2 \rfloor$ precisely once $m \ge 4$). In the remaining band
+$2 p_3 \le p_2 \le 3 p_3 + 1$, setting $D = (p_2 - 1 - r) \bmod p_3$ gives
+$u(s)^{-1} = u((D - s) \bmod p_3)$ at the midpoint $s \in \{D/2, (D + p_3)/2, (D - 1)/2\}$ except
+for $(m, L, p_2, p_3) = (4, 14, 10, 3)$ (where $u(2) = u(13) = u(3) = u(6)^{-1} = u(2)^{-1}$) and
+$(6, 20, 13, 4)$ (where $u(6) = u(3) = u(9)^{-1} = u(5)^{-1}$), completing the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorems~\ref{thm:triv-sharp} and~\ref{thm:mixed}]
+Every tetrahedral disk ($(V, E, F) = (4, 6, 3)$, $3$-regular with triangular faces) has $3$ outer
+darts and hence an interior trivalent link, so $L \ge L_{\min}(1) = 5$ by
+Theorem~\ref{thm:triv-lb}. Writing $A = a^{-1}$ and $B = b^{-1}$, Table~\ref{tab:triv} lists
+$2$-generator cyclically reduced words attaining $L = L_{\min}(m)$ with spokes $(m, m, m)$ for all
+$m \ge 1$ and the mixed family $v_k$ of length $L_k = 4k + 5$ with spokes $(2k + 1, k, 2k + 3)$
+for all $k \ge 1$. Each word is primitive because the indicated cyclic run occurs at a unique start
+index, so distinct slots cannot be orbit-equivalent, and direct substitution
+verifies~\eqref{eq:mixed} (and the $(+, +, +)$ spoke inversions at $m = 1$) together with
+$4(5k + 4) = 5(4k + 5) - 9$.
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Primitive $2$-generator tetrahedral realizations ($A = a^{-1}$, $B = b^{-1}$).}
+\label{tab:triv}
+\fontsize{6.6}{8.1}\selectfont
+\setlength{\tabcolsep}{3.3pt}
+\begin{tabular}{@{}llllll@{}}
+\toprule
+Regime & $L$ & Relator $w$ & Orient.\ / corners & Spokes; rim & Unique run \\
+\midrule
+$m = 1$ & $5$ & $a b A^2 B$ & $(+,+,+)$; $(0, 1, 3)$ & $(1,1,1)$; $(3,3,3)$ & $A^2$ at $2$ \\
+$m = 2$ & $8$ & $a b a B A b a^2$ & $(+,+,-)$; $(0, 5, 1)$ & $(2,2,2)$; $(4,4,4)$ & $a^3$ at $6$ \\
+$m = 3$ & $11$ & $a b A b a B A^2 b a b$ & $(+,+,-)$; $(0, 7, 2)$ & $(3,3,3)$; $(5,5,5)$ & $A^2$ at $6$ \\
+$m \ge 4$ & $3m + 3$ & $a b a^{m - 1} b A^{m - 2} B A b a^m$ & $(+,+,-)$; $(0, 2m + 2, 1)$ & $(m,m,m)$; $(m+3)^3$ & $a^{m + 1}$ at $2m + 3$ \\
+$k \ge 1$ & $4k + 5$ & $a^k b A^k b^2 a^k b A^k b$ & $(+,+,-)$; $(0, 4k + 4, 2k + 2)$ & $(2k+1,k,2k+3)$; $(k+4,k+2,1)$ & $b^2$ at $2k + 1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Beyond-Perimeter Steinitz Family \texorpdfstring{$\mathcal{L}_M$}{LM} and Main Disproof}\label{sec:ladder}
+
+For $M \ge 1$, build the buffered stellated ladder $\mathcal{L}_M$ with $V = 8M + 4$ vertices---top
+rail $v_T(0..3M)$, bottom rail $v_B(0..M)$, poles $v_P, v_Q$, and in each cell $0 \le j < M$ an
+octahedral buffer triangle $o_{j, 0}, o_{j, 1}, o_{j, 2}$ plus a central trivalent vertex
+$z_j$---together with $E = 17M + 6$ edges and $F = 9M + 3$ bounded faces ($V + F = E + 1$). Set
+$(u_0, \dots, u_5)$ equal to $(v_B(j)$, $v_B(j + 1)$, $v_T(3j + 3)$, $v_T(3j + 2)$, $v_T(3j + 1)$,
+$v_T(3j))$. Cell $j$ carries $5$ frame edges $c(j, 0..4)$ joining $(u_0, u_1)$, $(u_2, u_3)$,
+$(u_3, u_4)$, $(u_4, u_5)$, and $(u_5, u_0)$ (sharing right rung $e_R(j)$ with $c(j + 1, 4)$ or
+$b_0$), $6$ braces $c(j, 5..10)$ joining $(o_{j, 0}, u_0)$, $(u_1, o_{j, 0})$, $(o_{j, 1}, u_2)$,
+$(u_3, o_{j, 1})$, $(o_{j, 2}, u_4)$, and $(u_5, o_{j, 2})$, $3$ inner edges $c(j, 11..13)$ around
+$(o_{j, 0}, o_{j, 1}, o_{j, 2})$, and $3$ spokes $c(j, 14..16)$ joining $z_j$ to $o_{j, 0..2}$. Six
+global edges $b_0..b_5$ connect $(v_B(M), v_T(3M))$, $(v_P, v_T(0))$, $(v_T(3M), v_P)$,
+$(v_B(0), v_Q)$, $(v_Q, v_B(M))$, and $(v_P, v_Q)$, bounding the outer $4$-cycle
+$(v_P, v_T(3M), v_B(M), v_Q)$. Cell $j$ has $3$ side triangles $F_{j, 0..2}$ bounded by
+$\{c(j, 0), c(j, 6), c(j, 5)\}$, $\{c(j, 1), c(j, 8), c(j, 7)\}$, and
+$\{c(j, 3), c(j, 10), c(j, 9)\}$, $3$ buffer quadrilaterals $F_{j, 3..5}$ bounded by
+$\{e_R(j), c(j, 7), c(j, 11), c(j, 6)\}$, $\{c(j, 2), c(j, 9), c(j, 12), c(j, 8)\}$, and
+$\{c(j, 4), c(j, 5), c(j, 13), c(j, 10)\}$, and $3$
+stellation triangles $F_{j, 6..8}$ around $z_j$; three global faces are the top collector
+$G_{\mathrm{top}}$ (on $b_2, b_1$ and all $c(j, 3), c(j, 2), c(j, 1)$), the bottom collector
+$G_{\mathrm{bot}}$ (on $b_3, b_4$ and all $c(j, 0)$), and the left cap $G_{\mathrm{cap}}$ (on
+$b_1, b_5, b_3, c(0, 4)$). All vertex degrees lie in $\{3, 4, 5\}$, all face cycles are simple, and
+$\mathcal{L}_M$ is simple and vertex-$3$-connected (deleting at most one frame vertex leaves the
+$2$-connected frame intact, while deleting two frame vertices preserves all buffer triangles
+$o_{j, 0..2}$, linked across adjacent cells by two disjoint bridges plus a rail bypass, with three
+internally disjoint paths from every remaining vertex).
+
+\begin{proof}[Proof of Theorems~\ref{thm:ladder} and~\ref{thm:main}]
+Fix $M \ge 6$. Assigning positive integer weights $w_0 = 2$ on $c(j, 0), c(j, 1), c(j, 3)$,
+$w_0 = 1$ on $c(j, 2), c(j, 4), c(j, 11..13)$, $w_0 = 6M - 1$ on $c(j, 6), c(j, 8), c(j, 10)$,
+$w_0 = 6M$ on $c(j, 5), c(j, 7), c(j, 9), c(j, 14..16)$, and $(1, 1, 7M, 1, 10M, 12M - 2)$ on
+$(b_0, \dots, b_5)$ gives exact perimeter $12M + 1$ on every bounded face:
+$2 + (6M - 1) + 6M$ on $F_{j, 0..2}$, $1 + 6M + 1 + (6M - 1)$ on $F_{j, 3..5}$,
+$6M + 1 + 6M$ on $F_{j, 6..8}$, $7M + 1 + 5M$ on $G_{\mathrm{top}}$, $1 + 10M + 2M$ on
+$G_{\mathrm{bot}}$, and $1 + (12M - 2) + 2$ on $G_{\mathrm{cap}}$.
+
+Suppose $\mathcal{L}_M$ admitted a reduced one-relator realization of length $L$ with edge lengths
+$\ell \ge 1$. Put $\Gamma_j = \sum_{r = 11}^{13} \ell(c(j, r))$ and
+$\Sigma_j = \ell(c(j, 0)) + \ell(c(j, 1)) + \ell(c(j, 3))$. Subtracting the perimeters of
+$F_{j, 0..2}$ (sum $3L$) from those of $F_{j, 3..5}$ (sum $3L$) cancels all six braces
+$c(j, 5..10)$, leaving $\Gamma_j + \ell(e_R(j)) + \ell(c(j, 2)) + \ell(c(j, 4)) = \Sigma_j$, hence
+$\Gamma_j < \Sigma_j$. Meanwhile $G_{\mathrm{top}}$ and $G_{\mathrm{bot}}$ give
+$\sum_{j = 0}^{M - 1} (\ell(c(j, 1)) + \ell(c(j, 3))) \le L - \ell(b_1) - \ell(b_2) < L$ and
+$\sum_{j = 0}^{M - 1} \ell(c(j, 0)) \le L - \ell(b_3) - \ell(b_4) < L$, so
+$3 \sum_{j = 0}^{M - 1} \Gamma_j < 6L \le M L$ since $M \ge 6$. Thus some cell $j_*$ obeys
+$3 \Gamma_{j_*} < L$. Its stellation triangles $F_{j_*, 6..8}$ around the interior trivalent vertex
+$z_{j_*}$ (with spokes $x_0, x_1, x_2$ and inner edges $g_0, g_1, g_2$ summing to $\Gamma_{j_*}$)
+satisfy $x_r + x_{r + 1} + g_r = L$, whence $2 x_r = L - g_r - g_{r + 2} + g_{r + 1} >
+L - \Gamma_{j_*}$ and $6 x_r > 3L - 3 \Gamma_{j_*} > 2L$, so $m = \min_r x_r$ satisfies $3m > L$.
+Yet Theorem~\ref{thm:triv-lb} gives $L \ge L_{\min}(m) \ge 3m + 2 > 3m > L$, a contradiction.
+Setting $M = 6$ gives $\mathcal{L}_6$ with $(52, 108, 57)$ and perimeter $73$, proving
+Theorem~\ref{thm:main}.
+\end{proof}
+
+\section{Positive Circle-Packing Theorems and Positive Relators}\label{sec:pos}
+
+\begin{proof}[Proof of Theorems~\ref{thm:arc}, \ref{thm:wheel}, \ref{thm:depth}, and~\ref{thm:pos}]
+\emph{Theorem~\ref{thm:arc}.} Around each vertex $v$ of degree $D_v \ge 3$, label its $\rot$-cycle
+$c_0, \dots, c_{D_v - 1}$ by $\eta(c_r) \in \{a, b, B\} \subset \Sigma_2$ with
+$\eta(c_r) \ne \eta(c_{r + 1})$ cyclically (alternating $a, b$, with $\eta(c_{D_v - 1}) = B$ when
+$D_v$ is odd); the Weinbaum conditions force $D_v \ge 3$ at every internal corner. For each
+internal edge $e$, pick $\alpha_1 \in \Sigma_2 \setminus \{\eta(e, -)^{-1}, \eta(e, +)\}$ and set
+$\omega(e, -) = \eta(e, -) \alpha_1 \eta(e, +)^{-1}$ and $\omega(e, +) = \omega(e, -)^{-1}$, so
+consecutive internal darts $d_{f, 0}, \dots, d_{f, k_f - 1}$ along any bounded face $f$ (of degree
+$n_f > k_f$) concatenate to a freely reduced word $W_f$ of length $3 k_f$. Join $W_0, \dots,
+W_{F - 1}$ via short $\{a, b, B\}$-connectors into a freely reduced word $U$ starting and ending in
+$a$ with $W_f = U[\pi_f .. \pi_f + 3 k_f - 1]$, pick $P > \max(|U| + 2,\, \max_f(2 k_f + n_f - 1))$,
+and set $w = U b a^P b$ ($L = |U| + P + 2$), which is cyclically reduced and primitive (unique
+$a^P$). Taking $\varepsilon \equiv +1$, $s(d_{f, 0}) = \pi_f$, $\ell(e) = 3$ on internal edges, and
+outer-backed lengths $1, \dots, 1, L - 2 k_f - n_f + 1 \ge 1$ on $f$ yields a valid realization.
+
+\emph{Theorem~\ref{thm:wheel}.} The $N$-wheel $W_N$ ($N \ge 3$, $(N + 1, 2N, N)$) is a Weinbaum
+disk whose $N$ triangles each have two consecutive internal spokes and one outer rim dart, so
+Theorem~\ref{thm:arc} applies.
+
+\emph{Theorem~\ref{thm:depth}.} For $k \ge 1$, bevel the four degree-$2$ corners of the
+$(2k + 1) \times (2k + 1)$ square grid to obtain $\mathcal{G}_k$ with
+$(V, E, F) = (4k^2 + 8k, 8k^2 + 12k, (2k + 1)^2)$, simple, Weinbaum, and vertex-$3$-connected. Under
+bounded-face dual adjacency (\leandecl{PlanarDiskComplex\db DualAdj}{415}) and dual reachability
+(\leandecl{PlanarDiskComplex\db DualReachWithin}{422}), $L^\infty$ distance puts the center cell
+$(k, k)$ at dual depth $\ge k$ from all outer-adjacent faces. Assigning $\varepsilon \equiv +1$,
+$\ell = 1$ on grid edges, $\ell = 2$ on the four corner bevels, and canonical side slots
+$0, 1, 2, 3$ realizes $\mathcal{G}_k$ over the primitive commutator $w = a b A B$ ($L = 4$).
+
+\emph{Theorem~\ref{thm:pos}.} If $w$ is positive, then $\lambda_w(\varepsilon(f), s_0, t_0)$ has
+sign $\varepsilon(f)$, so label compatibility across every internal edge forces
+$\varepsilon(f_1) = -\varepsilon(f_0)$, $2$-coloring the bounded dual and excluding every odd wheel
+$W_{2k + 3}$ (whose $2k + 3$ triangles form an odd dual cycle). Conversely, on the simple
+$3$-connected $4$-regular octahedral disk $\mathcal{O}$ ($(6, 12, 7)$, edges $0..2$ on the strictly
+interior triangle $(0, 1, 2)$, medial edges $3:(0,5), 4:(5,1), 5:(1,3), 6:(3,2), 7:(2,4), 8:(4,0)$,
+outer rim $9:(3,4), 10:(4,5), 11:(5,3)$), take the positive primitive relator
+$w_{\mathcal{O}} = a^2 b a b a^2 b$ ($L = 8$, three $b$'s at slots $2, 4, 7$), lengths
+$\ell = (1, 3, 4, 2, 5, 2, 3, 1, 3, 4, 3, 1)$, and the signed starts (modulo $8$):
+$f_0 (+1): (0,-)_0, (1,-)_1, (2,-)_4$; $f_1 (-1): (3,-)_6, (4,-)_4, (0,+)_7$;
+$f_2 (-1): (5,-)_6, (6,-)_4, (1,+)_1$; $f_3 (-1): (7,-)_7, (8,-)_6, (2,+)_3$;
+$f_4 (+1): (9,-)_1, (7,+)_5, (6,+)_6$; $f_5 (+1): (10,-)_4, (3,+)_7, (8,+)_1$; and
+$f_6 (+1): (11,-)_1, (5,+)_2, (4,+)_4$. Each face has perimeter $8$, and across the $9$ internal
+edges $e = 0, \dots, 8$ the paired positive subwords match ($a$, $aba$, $baab$, $ab$, $abaab$,
+$ab$, $aba$, $a$, $aba$) at nonzero slot shifts $(6, 5, 3, 3, 5, 6, 5, 7, 6) \bmod 8$, giving a
+reduced positive primitive realization.
+\end{proof}
+
+\section{Formal Verification in Lean 4}\label{sec:lean}
+
+All definitions and Theorems~\ref{thm:subdiv}--\ref{thm:pos} are formalized in
+\texttt{Mathoverflow339522.lean} ($9{,}409$ lines, namespace \texttt{Mathoverflow339522}) under
+Lean~4 (\texttt{v4.35.0-rc2}), importing solely four modules from \texttt{Mathlib}:
+\texttt{Algebra\db Order\db Big\allowbreak Operators\db Group\db Finset},
+\texttt{Algebra\db Order\db Field\db Rat}, \texttt{Data\db ZMod\db Basic}, and
+\texttt{GroupTheory\db Perm\db Cycle\db Basic}. The file comprises $399$ declarations: all $55$
+public declarations ($42$ tactic-free definitions and structures on lines $66$--$457$, indexed in
+Sections~\ref{sec:intro}--\ref{sec:pos} and Table~\ref{tab:decls}, plus all $13$ exported theorems
+on lines $9148$--$9385$) and $344$ private helpers. It compiles with zero warnings at default
+heartbeat limits without \texttt{sorry}, \texttt{decide}, or \texttt{native\_decide}, and passes
+kernel-level \texttt{comparator} verification of \texttt{Challenge.lean} against
+\texttt{Solution.lean} using only \texttt{propext}, \texttt{Classical\db choice}, and
+\texttt{Quot\db sound}.
+
+\begin{table}[ht]
+\centering
+\caption{All $55$ public declarations in \texttt{Mathoverflow339522.lean} (\texttt{PDC} = \texttt{PlanarDiskComplex}).}
+\label{tab:decls}
+\fontsize{6.0}{7.3}\selectfont
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lr@{\hspace{10pt}}lr@{}}
+\toprule
+Declaration (kind) & Line & Declaration (kind) & Line \\
+\midrule
+\texttt{dartRev} (\texttt{def}) & 66 & \texttt{EqualPerimeterWeighting} (\texttt{structure}) & 343 \\
+\texttt{PlanarDiskComplex} (\texttt{structure}) & 76 & \texttt{PDC.IsEqualPerimeterAdmissible} (\texttt{def}) & 354 \\
+\texttt{PDC.dst} (\texttt{def}) & 101 & \texttt{PDC.edgeFaceLoad} (\texttt{def}) & 359 \\
+\texttt{PDC.faceNext} (\texttt{def}) & 106 & \texttt{PDC.HasFarkasPerimeterObstruction} (\texttt{def}) & 366 \\
+\texttt{PDC.vertexDegree} (\texttt{def}) & 111 & \texttt{PDC.IsInteriorTrivalentLink} (\texttt{structure}) & 375 \\
+\texttt{PDC.faceDegree} (\texttt{def}) & 115 & \texttt{trivalentMinRelatorLength} (\texttt{def}) & 392 \\
+\texttt{PDC.IsBoundaryVertex} (\texttt{def}) & 119 & \texttt{PDC.HasSingleInternalArcFaces} (\texttt{def}) & 397 \\
+\texttt{PDC.IsInteriorVertex} (\texttt{def}) & 123 & \texttt{PDC.IsBoundedDualBipartite} (\texttt{def}) & 408 \\
+\texttt{PDC.IsInternalDart} (\texttt{def}) & 127 & \texttt{PDC.DualAdj} (\texttt{def}) & 415 \\
+\texttt{PDC.Adj} (\texttt{def}) & 133 & \texttt{PDC.DualReachWithin} (\texttt{def}) & 422 \\
+\texttt{PDC.IsWeinbaumDiskShape} (\texttt{structure}) & 139 & \texttt{PDC.HasInteriorDualDepth} (\texttt{def}) & 432 \\
+\texttt{PDC.IsVertexThreeConnected} (\texttt{def}) & 150 & \texttt{PDC.IsTetrahedralDisk} (\texttt{def}) & 438 \\
+\texttt{PDC.IsSimple3ConnectedPolyhedral} (\texttt{structure}) & 161 & \texttt{PDC.IsWheelDisk} (\texttt{def}) & 446 \\
+\texttt{PDC.IsCubic} (\texttt{def}) & 172 & \texttt{PDC.IsOctahedralDisk} (\texttt{def}) & 457 \\
+\texttt{FreeLiteral} (\texttt{abbrev}) & 176 & \texttt{elementarySubdivision\_iff\_realizable} (\texttt{theorem}) & 9148 \\
+\texttt{freeLiteralInv} (\texttt{def}) & 179 & \texttt{isEqualPerimeterAdmissible\_iff\_no\_farkas} (\texttt{theorem}) & 9165 \\
+\texttt{IsCyclicallyReducedWord} (\texttt{def}) & 183 & \texttt{cubicPolyhedral\_perimeter\_counterexample} (\texttt{theorem}) & 9181 \\
+\texttt{IsPrimitiveWord} (\texttt{def}) & 188 & \texttt{trivalent\_vertex\_exact\_lower\_bound} (\texttt{theorem}) & 9201 \\
+\texttt{IsPositiveWord} (\texttt{def}) & 192 & \texttt{trivalent\_vertex\_exact\_sharpness} (\texttt{theorem}) & 9220 \\
+\texttt{SameRelatorOrbit} (\texttt{def}) & 197 & \texttt{trivalent\_cooriented\_spoke\_sum\_bound} (\texttt{theorem}) & 9245 \\
+\texttt{dartRelatorSlot} (\texttt{def}) & 202 & \texttt{trivalent\_mixed\_spoke\_sum\_separation} (\texttt{theorem}) & 9266 \\
+\texttt{dartRelatorLabel} (\texttt{def}) & 206 & \texttt{beyondPerimeter\_steinitz\_infinite\_family} (\texttt{theorem}) & 9291 \\
+\texttt{OneRelatorRealization} (\texttt{structure}) & 216 & \texttt{not\_mathoverflow\_339522} (\texttt{theorem}) & 9311 \\
+\texttt{PDC.IsOneRelatorRealizable} (\texttt{def}) & 254 & \texttt{singleInternalArc\_twoGenerator\_realizable} (\texttt{theorem}) & 9331 \\
+\texttt{PDC.IsTwoGenPrimitiveRealizable} (\texttt{def}) & 258 & \texttt{wheelDisk\_twoGenerator\_realizable} (\texttt{theorem}) & 9347 \\
+\texttt{PDC.IsPositiveOneRelatorRealizable} (\texttt{def}) & 263 & \texttt{arbitraryInteriorDepth\_polyhedral\_realizable} (\texttt{theorem}) & 9363 \\
+\texttt{ElementaryOneRelatorDiagram} (\texttt{structure}) & 270 & \texttt{positiveRelator\_bipartiteDual\_dichotomy} (\texttt{theorem}) & 9385 \\
+\texttt{IsEdgeSubdivision} (\texttt{structure}) & 301 & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{99}
+
+\bibitem{Far02}
+J.~Farkas, \emph{Theorie der einfachen Ungleichungen}, J.\ Reine Angew.\ Math.\ \textbf{124}
+(1902), 1--27, \url{https://doi.org/10.1515/crll.1902.124.1}.
+
+\bibitem{FiW65}
+N.~J.~Fine and H.~S.~Wilf, \emph{Uniqueness theorems for periodic functions}, Proc.\ Amer.\ Math.\
+Soc.\ \textbf{16} (1965), no.~1, 109--114,
+\url{https://doi.org/10.1090/S0002-9939-1965-0174934-9}.
+
+\bibitem{HeW16}
+J.~Helfer and D.~T.~Wise, \emph{Counting cycles in labeled graphs: the nonpositive immersion
+property for one-relator groups}, Int.\ Math.\ Res.\ Not.\ IMRN \textbf{2016} (2016), no.~9,
+2813--2827, \url{https://doi.org/10.1093/imrn/rnv208}.
+
+\bibitem{How81}
+J.~Howie, \emph{On pairs of $2$-complexes and systems of equations over groups}, J.\ Reine Angew.\
+Math.\ \textbf{324} (1981), 165--174, \url{https://doi.org/10.1515/crll.1981.324.165}.
+
+\bibitem{HrW01}
+G.~C.~Hruska and D.~T.~Wise, \emph{Towers, ladders and the B.~B.~Newman spelling theorem}, J.\
+Aust.\ Math.\ Soc.\ \textbf{71} (2001), no.~1, 53--69,
+\url{https://doi.org/10.1017/S1446788700002718}.
+
+\bibitem{LoW17}
+L.~Louder and H.~Wilton, \emph{Stackings and the $W$-cycles conjecture}, Canad.\ Math.\ Bull.\
+\textbf{60} (2017), no.~3, 604--612, \url{https://doi.org/10.4153/CMB-2016-078-3}.
+
+\bibitem{LyS01}
+R.~C.~Lyndon and P.~E.~Schupp, \emph{Combinatorial Group Theory}, Classics in Math.,
+Springer-Verlag, Berlin, 2001 (reprint of the 1977 edition),
+\url{https://doi.org/10.1007/978-3-642-61896-3}.
+
+\bibitem{McW02}
+J.~P.~McCammond and D.~T.~Wise, \emph{Fans and ladders in small cancellation theory}, Proc.\ London
+Math.\ Soc.\ (3) \textbf{84} (2002), no.~3, 599--644,
+\url{https://doi.org/10.1112/S0024611502013424}.
+
+\bibitem{New68}
+B.~B.~Newman, \emph{Some results on one-relator groups}, Bull.\ Amer.\ Math.\ Soc.\ \textbf{74}
+(1968), no.~3, 568--571, \url{https://doi.org/10.1090/S0002-9904-1968-12012-9}.
+
+\bibitem{Sel19}
+\texttt{seldom seen}, \emph{Is there a one-relator circle-packing theorem?}, MathOverflow question
+339522 (asked August 30, 2019; edited September 13, 2026),
+\url{https://mathoverflow.net/questions/339522}.
+
+\bibitem{Ste22}
+E.~Steinitz, \emph{Polyeder und Raumeinteilungen}, Encyklop.\ Math.\ Wiss., vol.~III.1.2
+(IIIAB12), B.~G.~Teubner, Leipzig, 1922, pp.~1--139.
+
+\bibitem{VaK33}
+E.~R.~van~Kampen, \emph{On some lemmas in the theory of groups}, Amer.\ J.\ Math.\ \textbf{55}
+(1933), no.~1, 268--273, \url{https://doi.org/10.2307/2371129}.
+
+\bibitem{Wei72}
+C.~M.~Weinbaum, \emph{On relators and diagrams for groups with one defining relation}, Illinois J.\
+Math.\ \textbf{16} (1972), no.~2, 308--322, \url{https://doi.org/10.1215/ijm/1256052287}.
+
+\end{thebibliography}
+
+\end{document}
